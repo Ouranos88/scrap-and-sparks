@@ -12,8 +12,11 @@ name: scrap-and-sparks-player
 
 services:
   n8n:
-    image: n8nio/n8n:${N8N_VERSION:-2.43.7}
+    image: n8nio/n8n:${N8N_VERSION:-3.4.1}
     restart: unless-stopped
+    # Ollama on this computer (AI chapters): Docker Desktop knows this name; Linux needs this line
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${N8N_PORT:-5678}:5678"
     environment:
@@ -36,7 +39,7 @@ services:
       - n8n_data:/home/node/.n8n
 
   runners:
-    image: n8nio/runners:${N8N_VERSION:-2.43.7}
+    image: n8nio/runners:${N8N_VERSION:-3.4.1}
     restart: unless-stopped
     environment:
       N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
@@ -47,8 +50,11 @@ services:
   companion:
     # Prebuilt image (no source code needed), for PC and Mac: built without Tester mode and with
     # chapters 0 to 6 only (README › "Publish the player download").
-    image: ${COMPANION_IMAGE:-ghcr.io/ouranos88/scrap-and-sparks-companion:0.1.3}
+    image: ${COMPANION_IMAGE:-ghcr.io/ouranos88/scrap-and-sparks-companion:0.2.0}
     restart: unless-stopped
+    # Ollama on this computer (AI chapters): Docker Desktop knows this name; Linux needs this line
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${COMPANION_PORT:-8765}:8765"
       # n8n inside the game: local only, like every other port
@@ -57,7 +63,7 @@ services:
       COMPANION_HOST: 0.0.0.0
       COMPANION_PORT: "8765"
       COMPANION_PUBLIC_PORT: ${COMPANION_PORT:-8765}
-      N8N_VERSION: ${N8N_VERSION:-2.43.7}
+      N8N_VERSION: ${N8N_VERSION:-3.4.1}
       N8N_BASE_URL: http://n8n:5678
       N8N_PUBLIC_URL: http://localhost:${N8N_PORT:-5678}
       # The API key is pasted in the game (Level 0) and kept in the companion's own volume.
@@ -74,7 +80,7 @@ services:
       # The full game: Polar's checkout page, the customer portal (find your key, free a computer), the price
       SAS_CHECKOUT_URL: ${SAS_CHECKOUT_URL:-https://buy.polar.sh/polar_cl_FMFlrsoKSGDrTd3u7b9lEBzFOB0gjo1btrXZu4DZC2I}
       SAS_PORTAL_URL: ${SAS_PORTAL_URL:-https://polar.sh/scrap-and-sparks/portal}
-      SAS_PRICE: ${SAS_PRICE:-12 EUR}
+      SAS_PRICE: ${SAS_PRICE:-15 EUR}
     volumes:
       - companion_data:/data
     depends_on:
